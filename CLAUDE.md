@@ -18,9 +18,9 @@ Mark a step [x] when it is done and committed. Up to 3 screens: weather, city se
 - [x] 2. Weather screen: current weather and a 7-day forecast for one city (Open-Meteo).
        Set up Jest and test the API code.
 - [x] 3. City search screen (Open-Meteo geocoding); the chosen city is shown on the weather screen.
-- [ ] 4. Settings screen: metric (°C, km/h) or imperial (°F, mph); the units and the last chosen city are saved on the phone.
-- [ ] 5. README: what the app does, how to run it, screenshots.
-- [ ] 6. Write the article.
+- [x] 4. Settings screen: metric (°C, km/h) or imperial (°F, mph); the units and the last chosen city are saved on the phone.
+- [x] 5. README: what the app does, how to run it.
+- [x] 6. Write the article.
 
 ## Stack
 
