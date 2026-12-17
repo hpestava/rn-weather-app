@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# native builds
+android/
+ios/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# tests
+coverage/
+
+# environment and secrets
+.env
+.env.*
+!.env.example
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# Salesforce VS Code extension cache
+.sf/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.log
