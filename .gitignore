@@ -14,6 +14,19 @@ ios/
 *.aab
 *.jks
 *.keystore
+.kotlin/
+*.orig.*
+
+# signing keys and certificates
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Metro and TypeScript caches
+.metro-health-check*
+*.tsbuildinfo
 
 # tests
 coverage/
