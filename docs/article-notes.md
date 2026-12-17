@@ -4,23 +4,48 @@ Working title: "Turn your web app into React Native app with Claude Code"
 
 ## What worked well
 
+### Step 1
+
 - Creating the Expo app: Claude knew that `create-expo-app` refuses a non-empty folder, so it created the app
   in a temp folder and copied the files in. Our CLAUDE.md, README and notes stayed untouched.
-- Claude looked at unexpected template files before copying them, instead of copying everything blindly.
 - One command, `npx expo start --android`, installed Expo Go on the emulator and opened the app. No manual APK install.
 - The whole chain (Node, Expo, Android emulator) was checked on an empty app before writing any real code.
 - The Expo SDK 58 template includes `AGENTS.md`, rules for AI assistants from the Expo team. Claude Code reads
   only CLAUDE.md, so Claude suggested moving the useful rules (check the docs for your SDK version, run
   `npx expo-doctor`, Expo Go limits) into CLAUDE.md. All rules stay in one file, and Claude really follows them.
 
+### Step 2
+
+- The CLAUDE.md rule "check the docs for our SDK version" changed the plan. The approved plan used
+  `@expo/vector-icons`; before installing it, Claude read the current Expo docs, found that this package will be
+  deprecated, and offered alternatives. We took `expo-symbols`, which was already in the template and works
+  in Expo Go. Nothing had to be redone.
+- The API code lives in `src/api/` and is tested with Jest without the network (`fetch` is replaced by a fake).
+  Claude also made one real request to Open-Meteo to check that the real answer has the same shape as the fake one.
+- Claude checked the screen on the emulator by itself with `adb`: it took screenshots, and to see the error screen
+  it turned off Wi-Fi and mobile data on the emulator (`adb shell svc wifi disable`, `adb shell svc data disable`).
+  The app still loaded from the dev server through `adb reverse tcp:8081 tcp:8081`, which does not need internet.
+- Before planning, Claude asked short questions with ready options: which city by default, how the screen should
+  look, which language the app texts use.
+
 ## What did not work / what to watch out for
+
+### Step 1
 
 - The Expo template changes between SDK versions, and the AI's knowledge can be behind. The plan said screens
   go in `app/`; in Expo SDK 58 they are in `src/app/`. Check the real template, do not trust the plan blindly.
 - `npm run reset-project` (removes the demo screens) also deletes its own script, so the `reset-project` line
   in `package.json` has to be removed by hand.
 
-## Useful prompts
+### Step 2
+
+- The install command from the Expo Jest guide, `npx expo install jest-expo jest @types/jest "--" --dev`, put the
+  packages into `dependencies` instead of `devDependencies`: npm 11 no longer knows `--dev`. The lines were moved
+  by hand. Look at `package.json` after every install.
+- All tests passed, but the type check (`npx tsc --noEmit`) failed on the test file. Jest and TypeScript catch
+  different things: run both.
+
+## Useful tips
 
 - Turn on plan mode (Shift+Tab), then: "Let's continue the work. Write a plan for step 1."
   In plan mode Claude can only read files and answer; it cannot change anything until you approve the plan.
@@ -33,3 +58,8 @@ Working title: "Turn your web app into React Native app with Claude Code"
   (here: `create-expo-app` refuses a folder that already has files, so the app is created in an empty
   temp folder and the files are moved in once). If the explanation does not convince you or you find
   a mistake, you change the plan before any work is done; Claude starts only after your OK.
+- Write exactly what you want, even when you answer Claude's own suggestion. Claude noticed that the app showed
+  a sun at night and suggested night icons as a separate small task. The answer was: "Let's add night mode."
+  It was meant as "yes, do what you suggested", but "night mode" can also mean a dark theme, so Claude asked
+  which one before writing the plan. Claude does not guess, it asks, but a clear prompt saves this round:
+  "Let's add the night icons you suggested: a moon instead of the sun at night."
