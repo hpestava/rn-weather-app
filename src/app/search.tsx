@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from "
 import { searchCities, type CityResult } from "@/api/geocoding";
 import { Attribution } from "@/components/attribution";
 import { CityResultRow } from "@/components/city-result-row";
+import { saveLastCity } from "@/storage/last-city";
 import { cityToParams } from "@/utils/city-params";
 
 const MIN_LETTERS = 2; // Open-Meteo finds nothing for 1 letter
@@ -45,6 +46,8 @@ export default function SearchScreen() {
 
   // Back to the weather screen (not a second one on top), with the chosen city.
   function chooseCity(city: CityResult) {
+    // Saved for the next start. If saving fails, the city is still shown now.
+    saveLastCity(city).catch(() => {});
     router.dismissTo({ pathname: "/", params: cityToParams(city) });
   }
 

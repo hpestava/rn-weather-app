@@ -10,17 +10,28 @@ describe("formatWeekday", () => {
 
 describe("formatTemperature", () => {
   it("rounds to a whole number and adds the degree sign", () => {
-    expect(formatTemperature(-2.6)).toBe("-3°");
-    expect(formatTemperature(2.4)).toBe("2°");
+    expect(formatTemperature(-2.6, "metric")).toBe("-3°");
+    expect(formatTemperature(2.4, "metric")).toBe("2°");
   });
 
   it("shows 0° and not -0° for small minus values", () => {
-    expect(formatTemperature(-0.4)).toBe("0°");
+    expect(formatTemperature(-0.4, "metric")).toBe("0°");
+  });
+
+  it("turns °C into °F for imperial units", () => {
+    expect(formatTemperature(0, "imperial")).toBe("32°");
+    expect(formatTemperature(100, "imperial")).toBe("212°");
+    expect(formatTemperature(-2.6, "imperial")).toBe("27°");
   });
 });
 
 describe("formatWindSpeed", () => {
   it("rounds to a whole number and adds km/h", () => {
-    expect(formatWindSpeed(12.4)).toBe("12 km/h");
+    expect(formatWindSpeed(12.4, "metric")).toBe("12 km/h");
+  });
+
+  it("turns km/h into mph for imperial units", () => {
+    expect(formatWindSpeed(10, "imperial")).toBe("6 mph");
+    expect(formatWindSpeed(12.4, "imperial")).toBe("8 mph");
   });
 });

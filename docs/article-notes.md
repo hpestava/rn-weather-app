@@ -38,6 +38,12 @@ Working title: "Turn your web app into React Native app with Claude Code"
 - A real request to the geocoding API answered what the docs did not say: when nothing is found,
   the `results` field is missing, not empty. The tests cover this case.
 
+### Step 4
+
+- Claude checked saving the right way. Expo Go keeps the app in memory, so "go back and open it again" proves
+  nothing. Claude fully stopped Expo Go (`adb shell am force-stop host.exp.exponent`) and opened the app again:
+  the city and the units were still there.
+
 ## What did not work / what to watch out for
 
 ### Step 1
@@ -84,3 +90,8 @@ Working title: "Turn your web app into React Native app with Claude Code"
   Claude's report is short and uses its own terms (`dismissTo`, `key`, `setState` in `useEffect`). If you come
   from web development, ask for a plain explanation of every point: Claude explains with simple examples
   (screens as a stack of sheets, `key` as a passport of a screen part). You approve only what you understand.
+- Write postponed decisions into the step text in CLAUDE.md: Claude plans from it. In step 3 we decided
+  "the chosen city is not saved yet, saving comes in step 4", but the step 4 text said only "°C or °F, saved
+  on the phone", and Claude's plan followed that text. Two questions during the plan review brought the missing
+  parts back: "Only degrees, or wind speed too?" and "What happens with the default city?". Read the plan
+  and ask about anything that seems to be missing.

@@ -2,7 +2,6 @@
 // Screen params are always strings, so the coordinates are turned into text and back.
 
 import type { City } from "@/api/weather";
-import { DEFAULT_CITY } from "@/constants/default-city";
 
 type CityParams = {
   name: string;
@@ -21,20 +20,25 @@ export function cityToParams(city: City): CityParams {
   };
 }
 
-// No city in the params (first start) or broken params: the default city.
-export function cityFromParams(params: ScreenParams): City {
+// No city in the params (the app has just started) or broken params: the fallback city.
+export function cityFromParams(params: ScreenParams, fallback: City): City {
+  return toCity(params) ?? fallback;
+}
+
+// The city from its text form (screen params or saved data), or null if something is missing or wrong.
+export function toCity(params: Record<string, unknown>): City | null {
   const { name, latitude, longitude } = params;
-  if (typeof name !== "string" || name === "") return DEFAULT_CITY;
+  if (typeof name !== "string" || name === "") return null;
 
   const lat = toNumber(latitude);
   const lon = toNumber(longitude);
   if (lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-    return DEFAULT_CITY;
+    return null;
   }
   return { name, latitude: lat, longitude: lon };
 }
 
-function toNumber(value: string | string[] | undefined): number | null {
+function toNumber(value: unknown): number | null {
   if (typeof value !== "string" || value.trim() === "") return null; // Number("") would be 0
   const number = Number(value);
   return Number.isFinite(number) ? number : null;

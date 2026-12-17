@@ -1,3 +1,5 @@
+import type { Units } from "@/storage/units";
+
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // "2026-12-17" -> "Thu".
@@ -9,12 +11,18 @@ export function formatWeekday(isoDate: string): string {
   return WEEKDAYS[date.getDay()];
 }
 
-// -2.6 -> "-3°"
-export function formatTemperature(value: number): string {
+// Open-Meteo sends °C: for imperial units it is turned into °F first.
+// metric: -2.6 -> "-3°", imperial: 0 -> "32°"
+export function formatTemperature(celsius: number, units: Units): string {
+  const value = units === "imperial" ? (celsius * 9) / 5 + 32 : celsius;
   return `${Math.round(value)}°`;
 }
 
-// 12.4 -> "12 km/h" (Open-Meteo sends wind speed in km/h by default)
-export function formatWindSpeed(value: number): string {
-  return `${Math.round(value)} km/h`;
+const MILES_IN_KM = 0.621371;
+
+// Open-Meteo sends wind speed in km/h by default.
+// metric: 12.4 -> "12 km/h", imperial: 12.4 -> "8 mph"
+export function formatWindSpeed(kmPerHour: number, units: Units): string {
+  if (units === "imperial") return `${Math.round(kmPerHour * MILES_IN_KM)} mph`;
+  return `${Math.round(kmPerHour)} km/h`;
 }
