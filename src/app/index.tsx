@@ -1,10 +1,13 @@
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { fetchWeather, type Weather } from "@/api/weather";
+import { fetchWeather, type City, type Weather } from "@/api/weather";
+import { Attribution } from "@/components/attribution";
 import { CurrentWeatherView } from "@/components/current-weather";
 import { ForecastDayRow } from "@/components/forecast-day-row";
-import { DEFAULT_CITY } from "@/constants/default-city";
+import { cityFromParams } from "@/utils/city-params";
 
 type ScreenState =
   | { status: "loading" }
@@ -12,13 +15,36 @@ type ScreenState =
   | { status: "ready"; weather: Weather };
 
 export default function WeatherScreen() {
+  // The city chosen on the search screen, or the default city on the first start.
+  const city = cityFromParams(useLocalSearchParams());
+
+  return (
+    <>
+      <Stack.Screen options={{ headerRight: () => <SearchButton /> }} />
+      {/* A new key for a new city: React starts CityWeather again, from "loading". */}
+      <CityWeather key={`${city.latitude},${city.longitude}`} city={city} />
+    </>
+  );
+}
+
+function SearchButton() {
+  return (
+    <Pressable onPress={() => router.push("/search")} hitSlop={12} accessibilityLabel="Search city">
+      <SymbolView name={{ android: "search", web: "search" }} size={24} tintColor="#208AEF" />
+    </Pressable>
+  );
+}
+
+function CityWeather({ city }: { city: City }) {
   const [state, setState] = useState<ScreenState>({ status: "loading" });
   // Changing this number loads the weather again ("Try again" button).
   const [attempt, setAttempt] = useState(0);
+  // Plain values, not the `city` object: a new object on every render would load the weather again.
+  const { name, latitude, longitude } = city;
 
   useEffect(() => {
     let active = true; // ignore the answer if the screen was closed before it came
-    fetchWeather(DEFAULT_CITY)
+    fetchWeather({ name, latitude, longitude })
       .then((weather) => {
         if (active) setState({ status: "ready", weather });
       })
@@ -28,7 +54,7 @@ export default function WeatherScreen() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [name, latitude, longitude, attempt]);
 
   function retry() {
     setState({ status: "loading" });
@@ -58,8 +84,8 @@ export default function WeatherScreen() {
       data={weather.daily}
       keyExtractor={(day) => day.date}
       renderItem={({ item }) => <ForecastDayRow day={item} />}
-      ListHeaderComponent={<CurrentWeatherView cityName={DEFAULT_CITY.name} current={weather.current} />}
-      ListFooterComponent={<Text style={styles.attribution}>Weather data by Open-Meteo.com</Text>}
+      ListHeaderComponent={<CurrentWeatherView cityName={name} current={weather.current} />}
+      ListFooterComponent={<Attribution text="Weather data by Open-Meteo.com" />}
     />
   );
 }
@@ -73,11 +99,5 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-  },
-  attribution: {
-    fontSize: 12,
-    color: "#999",
-    textAlign: "center",
-    paddingVertical: 16,
   },
 });

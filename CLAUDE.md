@@ -15,7 +15,7 @@ Result: a working test app on Android and a published article. Keep the app smal
 Mark a step [x] when it is done and committed. Up to 3 screens: weather, city search, settings.
 
 - [x] 1. Create the Expo app (TypeScript, Expo Router) and open it on the Android emulator.
-- [ ] 2. Weather screen: current weather and a 7-day forecast for one city (Open-Meteo).
+- [x] 2. Weather screen: current weather and a 7-day forecast for one city (Open-Meteo).
        Set up Jest and test the API code.
 - [ ] 3. City search screen (Open-Meteo geocoding); the chosen city is shown on the weather screen.
 - [ ] 4. Settings screen: °C or °F, saved on the phone.

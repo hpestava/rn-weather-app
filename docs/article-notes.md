@@ -28,6 +28,16 @@ Working title: "Turn your web app into React Native app with Claude Code"
 - Before planning, Claude asked short questions with ready options: which city by default, how the screen should
   look, which language the app texts use.
 
+### Step 3
+
+- Claude read the Expo Router docs before planning the navigation and found a trap: `router.navigate` opens
+  a second weather screen on top, while `router.dismissTo` goes back to the one that is already open.
+  The docs had no example of `dismissTo` with params, so the plan named it as a risk with a fallback (React Context).
+  The emulator check closed the question: after choosing a city, the Android back button closes the app,
+  so there is no second weather screen in the stack.
+- A real request to the geocoding API answered what the docs did not say: when nothing is found,
+  the `results` field is missing, not empty. The tests cover this case.
+
 ## What did not work / what to watch out for
 
 ### Step 1
@@ -44,6 +54,13 @@ Working title: "Turn your web app into React Native app with Claude Code"
   by hand. Look at `package.json` after every install.
 - All tests passed, but the type check (`npx tsc --noEmit`) failed on the test file. Jest and TypeScript catch
   different things: run both.
+
+### Step 3
+
+- Watch out if you come from web development: new React lint rules (`eslint-plugin-react-hooks` 7, on by default
+  in Expo SDK 58) forbid calling `setState` directly inside `useEffect`. A common web pattern, "city changed →
+  set loading in the effect", fails `npm run lint`. Claude knew this rule and used a `key` instead: when the city
+  changes, React creates the weather part again, starting from "loading".
 
 ## Useful tips
 
@@ -63,3 +80,7 @@ Working title: "Turn your web app into React Native app with Claude Code"
   It was meant as "yes, do what you suggested", but "night mode" can also mean a dark theme, so Claude asked
   which one before writing the plan. Claude does not guess, it asks, but a clear prompt saves this round:
   "Let's add the night icons you suggested: a moon instead of the sun at night."
+- After a task, before the commit: "Explain each point in more detail so that I understand it."
+  Claude's report is short and uses its own terms (`dismissTo`, `key`, `setState` in `useEffect`). If you come
+  from web development, ask for a plain explanation of every point: Claude explains with simple examples
+  (screens as a stack of sheets, `key` as a passport of a screen part). You approve only what you understand.

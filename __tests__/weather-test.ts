@@ -1,6 +1,8 @@
 import { buildForecastUrl, fetchWeather } from "@/api/weather";
 import { DEFAULT_CITY } from "@/constants/default-city";
 
+import { fakeResponse, fetchMock, setUpFakeFetch } from "../test-utils/fake-fetch";
+
 // A short Open-Meteo answer (2 days instead of 7 to keep the test readable).
 const sampleResponse = {
   current: {
@@ -19,27 +21,7 @@ const sampleResponse = {
   },
 };
 
-// Fake fetch: the tests never go to the real network.
-const fetchMock = jest.fn();
-const originalFetch = globalThis.fetch;
-
-beforeEach(() => {
-  fetchMock.mockReset();
-  globalThis.fetch = fetchMock;
-});
-
-afterAll(() => {
-  globalThis.fetch = originalFetch;
-});
-
-// Only the parts of a fetch Response that our code reads.
-function fakeResponse(status: number, readBody: () => Promise<unknown>): Response {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    json: readBody,
-  } as Response;
-}
+setUpFakeFetch();
 
 describe("buildForecastUrl", () => {
   it("asks for current weather and a 7-day forecast for the given place", () => {

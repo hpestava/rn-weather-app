@@ -1,5 +1,7 @@
 // Weather data from Open-Meteo (https://open-meteo.com/en/docs). No API key needed.
 
+import { fetchOpenMeteo } from "@/api/open-meteo";
+
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 export type City = {
@@ -43,11 +45,6 @@ type ForecastResponse = {
   };
 };
 
-type ErrorResponse = {
-  error: true;
-  reason: string;
-};
-
 export function buildForecastUrl(latitude: number, longitude: number): string {
   const params = [
     `latitude=${latitude}`,
@@ -61,23 +58,9 @@ export function buildForecastUrl(latitude: number, longitude: number): string {
 }
 
 export async function fetchWeather(city: City): Promise<Weather> {
-  const response = await fetch(buildForecastUrl(city.latitude, city.longitude));
-  if (!response.ok) {
-    const reason = await readErrorReason(response);
-    throw new Error(`Weather request failed: ${reason}`);
-  }
-  const data = (await response.json()) as ForecastResponse;
+  const url = buildForecastUrl(city.latitude, city.longitude);
+  const data = await fetchOpenMeteo<ForecastResponse>(url, "Weather request");
   return toWeather(data);
-}
-
-// Open-Meteo sends errors as { "error": true, "reason": "..." }.
-async function readErrorReason(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as ErrorResponse;
-    return body.reason;
-  } catch {
-    return `HTTP ${response.status}`;
-  }
 }
 
 function toWeather(data: ForecastResponse): Weather {
